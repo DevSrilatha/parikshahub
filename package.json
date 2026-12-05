@@ -21,7 +21,9 @@
     "infra:up": "docker compose up -d",
     "infra:down": "docker compose down",
     "infra:logs": "docker compose logs -f",
-    "infra:status": "docker compose ps"
+    "infra:status": "docker compose ps",
+    "test:unit": "vitest run tests/unit",
+    "test:integration": "vitest run tests/integration"
   },
   "engines": {
     "node": ">=24.0.0",
