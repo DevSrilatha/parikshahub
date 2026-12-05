@@ -57,3 +57,12 @@ remain pending.
 
 Local development uses Docker Compose.
 Production deployment design remains pending.
+
+## Detailed Architecture Documents
+
+- [Business Requirements](requirements.md)
+- [Business Invariants](invariants.md)
+- [Architecture Decisions](decisions/architecture.md)
+- [Service Boundaries](service-boundaries.md)
+- [Event Catalogue](events.md)
+- [Operations Guide](operations.md)

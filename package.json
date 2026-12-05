@@ -25,7 +25,16 @@
     "test:unit": "vitest run tests/unit",
     "test:integration": "vitest run tests/integration",
     "test:ci": "vitest run --reporter=verbose",
-    "test:load": "docker run --rm -i grafana/k6 run - < tests/load/health.js"
+    "test:load": "docker run --rm -i grafana/k6 run - < tests/load/health.js",
+    "db:generate": "npm run db:generate --workspaces --if-present",
+    "db:migrate": "npm run db:migrate --workspaces --if-present",
+    "db:verify": "tsx scripts/verify-databases.ts",
+    "mq:setup": "tsx scripts/setup-topology.ts",
+    "sim:payment": "node simulators/payment/src/server.mjs",
+    "worker:admit-card": "tsx scripts/admit-card-worker.ts",
+    "sim:sms": "node simulators/sms/src/server.mjs",
+    "sim:whatsapp": "node simulators/whatsapp/src/server.mjs",
+    "worker:notification": "tsx scripts/notification-worker.ts"
   },
   "engines": {
     "node": ">=24.0.0",
@@ -41,8 +50,13 @@
   "homepage": "https://github.com/DevSrilatha/parikshahub#readme",
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^26.6.11",
+    "@types/pdfkit": "^0.17.7",
+    "@types/pg": "^8.23.1",
+    "@types/qrcode": "^1.5.6",
     "@types/supertest": "^7.2.1",
+    "drizzle-kit": "^0.31.11",
     "eslint": "^10.16.0",
     "fast-check": "^4.11.0",
     "prettier": "^3.10.2",
@@ -51,5 +65,11 @@
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.74.0",
     "vitest": "^5.1.2"
-  }
+  },
+  "overrides": {
+    "@esbuild-kit/core-utils": {
+      "esbuild": "0.25.12"
+    }
+  },
+  "scripts:benchmark:allocation": "tsx scripts/benchmark-allocation.ts"
 }

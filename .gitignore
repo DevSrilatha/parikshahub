@@ -37,3 +37,7 @@ temp/
 
 # Local infrastructure data
 .data/
+
+.payment-simulator-state.json*
+
+generated/
