@@ -1,0 +1,171 @@
+services:
+  gateway:
+    build:
+      context: .
+      dockerfile: infra/docker/backend.Dockerfile
+      args:
+        WORKSPACE: apps/gateway
+    restart: unless-stopped
+    environment:
+      GATEWAY_PORT: 3000
+      APPLICATION_FINANCE_URL: http://application-finance:3001
+      EXAM_OPERATIONS_URL: http://exam-operations:3002
+      EVALUATION_URL: http://evaluation:3003
+      PUBLICATION_URL: http://publication:3004
+      NOTIFICATION_URL: http://notification:3005
+    ports:
+      - "127.0.0.1:3000:3000"
+    networks:
+      - parikshahub-network
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://localhost:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  application-finance:
+    build:
+      context: .
+      dockerfile: infra/docker/backend.Dockerfile
+      args:
+        WORKSPACE: services/application-finance
+    restart: unless-stopped
+    environment:
+      APPLICATION_FINANCE_PORT: 3001
+    networks:
+      - parikshahub-network
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://localhost:3001/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  exam-operations:
+    build:
+      context: .
+      dockerfile: infra/docker/backend.Dockerfile
+      args:
+        WORKSPACE: services/exam-operations
+    restart: unless-stopped
+    environment:
+      EXAM_OPERATIONS_PORT: 3002
+    networks:
+      - parikshahub-network
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://localhost:3002/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  evaluation:
+    build:
+      context: .
+      dockerfile: infra/docker/backend.Dockerfile
+      args:
+        WORKSPACE: services/evaluation
+    restart: unless-stopped
+    environment:
+      EVALUATION_PORT: 3003
+    networks:
+      - parikshahub-network
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://localhost:3003/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  publication:
+    build:
+      context: .
+      dockerfile: infra/docker/backend.Dockerfile
+      args:
+        WORKSPACE: services/publication
+    restart: unless-stopped
+    environment:
+      PUBLICATION_PORT: 3004
+    networks:
+      - parikshahub-network
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://localhost:3004/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  notification:
+    build:
+      context: .
+      dockerfile: infra/docker/backend.Dockerfile
+      args:
+        WORKSPACE: services/notification
+    restart: unless-stopped
+    environment:
+      NOTIFICATION_PORT: 3005
+    networks:
+      - parikshahub-network
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://localhost:3005/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  web:
+    build:
+      context: .
+      dockerfile: infra/docker/frontend.Dockerfile
+    restart: unless-stopped
+    environment:
+      GATEWAY_URL: http://gateway:3000
+    ports:
+      - "127.0.0.1:5173:5173"
+    networks:
+      - parikshahub-network
+    depends_on:
+      gateway:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://localhost:5173').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
