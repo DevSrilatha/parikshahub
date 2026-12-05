@@ -23,7 +23,9 @@
     "infra:logs": "docker compose logs -f",
     "infra:status": "docker compose ps",
     "test:unit": "vitest run tests/unit",
-    "test:integration": "vitest run tests/integration"
+    "test:integration": "vitest run tests/integration",
+    "test:ci": "vitest run --reporter=verbose",
+    "test:load": "docker run --rm -i grafana/k6 run - < tests/load/health.js"
   },
   "engines": {
     "node": ">=24.0.0",

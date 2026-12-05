@@ -1,0 +1,35 @@
+openapi: 3.1.0
+
+info:
+  title: ParikshaHub API
+  version: 0.1.0
+  description: Initial API foundation.
+
+servers:
+  - url: http://localhost:3000
+
+paths:
+  /health:
+    get:
+      summary: Gateway health status
+      operationId: getHealth
+      responses:
+        "200":
+          description: Gateway is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - status
+                  - service
+                  - timestamp
+                properties:
+                  status:
+                    type: string
+                    const: ok
+                  service:
+                    type: string
+                  timestamp:
+                    type: string
+                    format: date-time
