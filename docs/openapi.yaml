@@ -1,35 +1,1082 @@
-openapi: 3.1.0
+{
+    "openapi":  "3.1.0",
+    "info":  {
+                 "title":  "ParikshaHub API",
+                 "description":  "Implemented API route inventory. Detailed validation and response contracts are defined in the service route source files.",
+                 "version":  "1.0.0"
+             },
+    "servers":  [
+                    {
+                        "url":  "http://localhost:3000"
+                    }
+                ],
+    "paths":  {
+                  "/api/auth/register":  {
+                                             "post":  {
+                                                          "summary":  "Register candidate",
+                                                          "tags":  [
+                                                                       "Candidate"
+                                                                   ],
+                                                          "responses":  {
+                                                                            "200":  {
+                                                                                        "description":  "Successful operation"
+                                                                                    },
+                                                                            "default":  {
+                                                                                            "description":  "Operation rejected or unsuccessful"
+                                                                                        }
+                                                                        },
+                                                          "security":  [
 
-info:
-  title: ParikshaHub API
-  version: 0.1.0
-  description: Initial API foundation.
+                                                                       ],
+                                                          "requestBody":  {
+                                                                              "content":  {
+                                                                                              "application/json":  {
+                                                                                                                       "schema":  {
+                                                                                                                                      "properties":  {
+                                                                                                                                                         "email":  {
+                                                                                                                                                                       "type":  "string",
+                                                                                                                                                                       "format":  "email"
+                                                                                                                                                                   },
+                                                                                                                                                         "phone":  {
+                                                                                                                                                                       "type":  "string"
+                                                                                                                                                                   },
+                                                                                                                                                         "name":  {
+                                                                                                                                                                      "type":  "string"
+                                                                                                                                                                  },
+                                                                                                                                                         "password":  {
+                                                                                                                                                                          "type":  "string",
+                                                                                                                                                                          "format":  "password"
+                                                                                                                                                                      },
+                                                                                                                                                         "dateOfBirth":  {
+                                                                                                                                                                             "type":  "string",
+                                                                                                                                                                             "format":  "date"
+                                                                                                                                                                         }
+                                                                                                                                                     },
+                                                                                                                                      "type":  "object",
+                                                                                                                                      "required":  [
+                                                                                                                                                       "name",
+                                                                                                                                                       "email",
+                                                                                                                                                       "password",
+                                                                                                                                                       "dateOfBirth"
+                                                                                                                                                   ]
+                                                                                                                                  }
+                                                                                                                   }
+                                                                                          },
+                                                                              "required":  true
+                                                                          }
+                                                      }
+                                         },
+                  "/api/auth/login":  {
+                                          "post":  {
+                                                       "summary":  "Authenticate candidate",
+                                                       "tags":  [
+                                                                    "Candidate"
+                                                                ],
+                                                       "responses":  {
+                                                                         "200":  {
+                                                                                     "description":  "Successful operation"
+                                                                                 },
+                                                                         "default":  {
+                                                                                         "description":  "Operation rejected or unsuccessful"
+                                                                                     }
+                                                                     },
+                                                       "security":  [
 
-servers:
-  - url: http://localhost:3000
+                                                                    ],
+                                                       "requestBody":  {
+                                                                           "content":  {
+                                                                                           "application/json":  {
+                                                                                                                    "schema":  {
+                                                                                                                                   "properties":  {
+                                                                                                                                                      "password":  {
+                                                                                                                                                                       "type":  "string",
+                                                                                                                                                                       "format":  "password"
+                                                                                                                                                                   },
+                                                                                                                                                      "email":  {
+                                                                                                                                                                    "type":  "string",
+                                                                                                                                                                    "format":  "email"
+                                                                                                                                                                }
+                                                                                                                                                  },
+                                                                                                                                   "type":  "object",
+                                                                                                                                   "required":  [
+                                                                                                                                                    "email",
+                                                                                                                                                    "password"
+                                                                                                                                                ]
+                                                                                                                               }
+                                                                                                                }
+                                                                                       },
+                                                                           "required":  true
+                                                                       }
+                                                   }
+                                      },
+                  "/api/applications":  {
+                                            "post":  {
+                                                         "summary":  "Create examination application",
+                                                         "tags":  [
+                                                                      "Applications"
+                                                                  ],
+                                                         "responses":  {
+                                                                           "200":  {
+                                                                                       "description":  "Successful operation"
+                                                                                   },
+                                                                           "default":  {
+                                                                                           "description":  "Operation rejected or unsuccessful"
+                                                                                       }
+                                                                       },
+                                                         "security":  [
+                                                                          {
+                                                                              "BearerAuth":  [
 
-paths:
-  /health:
-    get:
-      summary: Gateway health status
-      operationId: getHealth
-      responses:
-        "200":
-          description: Gateway is healthy
-          content:
-            application/json:
-              schema:
-                type: object
-                required:
-                  - status
-                  - service
-                  - timestamp
-                properties:
-                  status:
-                    type: string
-                    const: ok
-                  service:
-                    type: string
-                  timestamp:
-                    type: string
-                    format: date-time
+                                                                                             ]
+                                                                          }
+                                                                      ],
+                                                         "requestBody":  {
+                                                                             "content":  {
+                                                                                             "application/json":  {
+                                                                                                                      "schema":  {
+                                                                                                                                     "properties":  {
+                                                                                                                                                        "districtPreferences":  {
+                                                                                                                                                                                    "uniqueItems":  true,
+                                                                                                                                                                                    "minItems":  3,
+                                                                                                                                                                                    "items":  {
+                                                                                                                                                                                                  "type":  "string"
+                                                                                                                                                                                              },
+                                                                                                                                                                                    "type":  "array",
+                                                                                                                                                                                    "maxItems":  3
+                                                                                                                                                                                },
+                                                                                                                                                        "requiresScribe":  {
+                                                                                                                                                                               "type":  "boolean"
+                                                                                                                                                                           },
+                                                                                                                                                        "requiresAccessibleSeat":  {
+                                                                                                                                                                                       "type":  "boolean"
+                                                                                                                                                                                   },
+                                                                                                                                                        "examId":  {
+                                                                                                                                                                       "type":  "string",
+                                                                                                                                                                       "format":  "uuid"
+                                                                                                                                                                   }
+                                                                                                                                                    },
+                                                                                                                                     "type":  "object",
+                                                                                                                                     "required":  [
+                                                                                                                                                      "examId",
+                                                                                                                                                      "districtPreferences"
+                                                                                                                                                  ]
+                                                                                                                                 }
+                                                                                                                  }
+                                                                                         },
+                                                                             "required":  true
+                                                                         }
+                                                     },
+                                            "get":  {
+                                                        "summary":  "List candidate applications",
+                                                        "tags":  [
+                                                                     "Applications"
+                                                                 ],
+                                                        "responses":  {
+                                                                          "200":  {
+                                                                                      "description":  "Successful operation"
+                                                                                  },
+                                                                          "default":  {
+                                                                                          "description":  "Operation rejected or unsuccessful"
+                                                                                      }
+                                                                      },
+                                                        "security":  [
+                                                                         {
+                                                                             "BearerAuth":  [
+
+                                                                                            ]
+                                                                         }
+                                                                     ]
+                                                    }
+                                        },
+                  "/api/applications/{id}":  {
+                                                 "get":  {
+                                                             "summary":  "Get candidate application",
+                                                             "tags":  [
+                                                                          "Applications"
+                                                                      ],
+                                                             "responses":  {
+                                                                               "200":  {
+                                                                                           "description":  "Successful operation"
+                                                                                       },
+                                                                               "default":  {
+                                                                                               "description":  "Operation rejected or unsuccessful"
+                                                                                           }
+                                                                           },
+                                                             "security":  [
+                                                                              {
+                                                                                  "BearerAuth":  [
+
+                                                                                                 ]
+                                                                              }
+                                                                          ],
+                                                             "parameters":  [
+                                                                                {
+                                                                                    "name":  "id",
+                                                                                    "in":  "path",
+                                                                                    "schema":  {
+                                                                                                   "type":  "string",
+                                                                                                   "format":  "uuid"
+                                                                                               },
+                                                                                    "required":  true
+                                                                                }
+                                                                            ]
+                                                         }
+                                             },
+                  "/api/applications/{id}/pay":  {
+                                                     "post":  {
+                                                                  "summary":  "Initiate examination payment",
+                                                                  "tags":  [
+                                                                               "Payments"
+                                                                           ],
+                                                                  "responses":  {
+                                                                                    "200":  {
+                                                                                                "description":  "Successful operation"
+                                                                                            },
+                                                                                    "default":  {
+                                                                                                    "description":  "Operation rejected or unsuccessful"
+                                                                                                }
+                                                                                },
+                                                                  "security":  [
+                                                                                   {
+                                                                                       "BearerAuth":  [
+
+                                                                                                      ]
+                                                                                   }
+                                                                               ],
+                                                                  "parameters":  [
+                                                                                     {
+                                                                                         "name":  "id",
+                                                                                         "in":  "path",
+                                                                                         "schema":  {
+                                                                                                        "type":  "string",
+                                                                                                        "format":  "uuid"
+                                                                                                    },
+                                                                                         "required":  true
+                                                                                     }
+                                                                                 ]
+                                                              }
+                                                 },
+                  "/api/payments/{id}/reconcile":  {
+                                                       "post":  {
+                                                                    "summary":  "Reconcile uncertain payment",
+                                                                    "tags":  [
+                                                                                 "Payments"
+                                                                             ],
+                                                                    "responses":  {
+                                                                                      "200":  {
+                                                                                                  "description":  "Successful operation"
+                                                                                              },
+                                                                                      "default":  {
+                                                                                                      "description":  "Operation rejected or unsuccessful"
+                                                                                                  }
+                                                                                  },
+                                                                    "security":  [
+                                                                                     {
+                                                                                         "BearerAuth":  [
+
+                                                                                                        ]
+                                                                                     }
+                                                                                 ],
+                                                                    "parameters":  [
+                                                                                       {
+                                                                                           "name":  "id",
+                                                                                           "in":  "path",
+                                                                                           "schema":  {
+                                                                                                          "type":  "string",
+                                                                                                          "format":  "uuid"
+                                                                                                      },
+                                                                                           "required":  true
+                                                                                       }
+                                                                                   ]
+                                                                }
+                                                   },
+                  "/api/payments/callback":  {
+                                                 "post":  {
+                                                              "summary":  "Process signed payment callback",
+                                                              "tags":  [
+                                                                           "Payments"
+                                                                       ],
+                                                              "responses":  {
+                                                                                "200":  {
+                                                                                            "description":  "Successful operation"
+                                                                                        },
+                                                                                "default":  {
+                                                                                                "description":  "Operation rejected or unsuccessful"
+                                                                                            }
+                                                                            },
+                                                              "security":  [
+                                                                               {
+                                                                                   "PaymentSignature":  [
+
+                                                                                                        ]
+                                                                               }
+                                                                           ],
+                                                              "requestBody":  {
+                                                                                  "content":  {
+                                                                                                  "application/json":  {
+                                                                                                                           "schema":  {
+                                                                                                                                          "properties":  {
+                                                                                                                                                             "eventId":  {
+                                                                                                                                                                             "type":  "string"
+                                                                                                                                                                         },
+                                                                                                                                                             "amountPaise":  {
+                                                                                                                                                                                 "const":  50000,
+                                                                                                                                                                                 "type":  "integer"
+                                                                                                                                                                             },
+                                                                                                                                                             "status":  {
+                                                                                                                                                                            "type":  "string",
+                                                                                                                                                                            "enum":  [
+                                                                                                                                                                                         "CONFIRMED",
+                                                                                                                                                                                         "FAILED"
+                                                                                                                                                                                     ]
+                                                                                                                                                                        },
+                                                                                                                                                             "occurredAt":  {
+                                                                                                                                                                                "type":  "string",
+                                                                                                                                                                                "format":  "date-time"
+                                                                                                                                                                            },
+                                                                                                                                                             "idempotencyKey":  {
+                                                                                                                                                                                    "type":  "string"
+                                                                                                                                                                                },
+                                                                                                                                                             "gatewayReference":  {
+                                                                                                                                                                                      "type":  "string",
+                                                                                                                                                                                      "format":  "uuid"
+                                                                                                                                                                                  }
+                                                                                                                                                         },
+                                                                                                                                          "type":  "object",
+                                                                                                                                          "required":  [
+                                                                                                                                                           "eventId",
+                                                                                                                                                           "idempotencyKey",
+                                                                                                                                                           "gatewayReference",
+                                                                                                                                                           "amountPaise",
+                                                                                                                                                           "status",
+                                                                                                                                                           "occurredAt"
+                                                                                                                                                       ]
+                                                                                                                                      }
+                                                                                                                       }
+                                                                                              },
+                                                                                  "required":  true
+                                                                              }
+                                                          }
+                                             },
+                  "/api/allocation/run":  {
+                                              "post":  {
+                                                           "summary":  "Run examination allocation",
+                                                           "tags":  [
+                                                                        "Administration"
+                                                                    ],
+                                                           "responses":  {
+                                                                             "200":  {
+                                                                                         "description":  "Successful operation"
+                                                                                     },
+                                                                             "default":  {
+                                                                                             "description":  "Operation rejected or unsuccessful"
+                                                                                         }
+                                                                         },
+                                                           "security":  [
+                                                                            {
+                                                                                "BearerAuth":  [
+
+                                                                                               ]
+                                                                            }
+                                                                        ],
+                                                           "requestBody":  {
+                                                                               "content":  {
+                                                                                               "application/json":  {
+                                                                                                                        "schema":  {
+                                                                                                                                       "properties":  {
+                                                                                                                                                          "examId":  {
+                                                                                                                                                                         "type":  "string",
+                                                                                                                                                                         "format":  "uuid"
+                                                                                                                                                                     }
+                                                                                                                                                      },
+                                                                                                                                       "type":  "object",
+                                                                                                                                       "required":  [
+                                                                                                                                                        "examId"
+                                                                                                                                                    ]
+                                                                                                                                   }
+                                                                                                                    }
+                                                                                           },
+                                                                               "required":  true
+                                                                           }
+                                                       }
+                                          },
+                  "/api/admit-cards":  {
+                                           "get":  {
+                                                       "summary":  "List candidate admit cards",
+                                                       "tags":  [
+                                                                    "Admit Cards"
+                                                                ],
+                                                       "responses":  {
+                                                                         "200":  {
+                                                                                     "description":  "Successful operation"
+                                                                                 },
+                                                                         "default":  {
+                                                                                         "description":  "Operation rejected or unsuccessful"
+                                                                                     }
+                                                                     },
+                                                       "security":  [
+                                                                        {
+                                                                            "BearerAuth":  [
+
+                                                                                           ]
+                                                                        }
+                                                                    ]
+                                                   }
+                                       },
+                  "/api/admit-cards/{id}/download":  {
+                                                         "get":  {
+                                                                     "summary":  "Download admit card PDF",
+                                                                     "tags":  [
+                                                                                  "Admit Cards"
+                                                                              ],
+                                                                     "responses":  {
+                                                                                       "200":  {
+                                                                                                   "content":  {
+                                                                                                                   "application/pdf":  {
+                                                                                                                                           "schema":  {
+                                                                                                                                                          "type":  "string",
+                                                                                                                                                          "format":  "binary"
+                                                                                                                                                      }
+                                                                                                                                       }
+                                                                                                               },
+                                                                                                   "description":  "Successful operation"
+                                                                                               },
+                                                                                       "default":  {
+                                                                                                       "description":  "Operation rejected or unsuccessful"
+                                                                                                   }
+                                                                                   },
+                                                                     "security":  [
+                                                                                      {
+                                                                                          "BearerAuth":  [
+
+                                                                                                         ]
+                                                                                      }
+                                                                                  ],
+                                                                     "parameters":  [
+                                                                                        {
+                                                                                            "name":  "id",
+                                                                                            "in":  "path",
+                                                                                            "schema":  {
+                                                                                                           "type":  "string",
+                                                                                                           "format":  "uuid"
+                                                                                                       },
+                                                                                            "required":  true
+                                                                                        }
+                                                                                    ]
+                                                                 }
+                                                     },
+                  "/api/admit-cards/verify/{token}":  {
+                                                          "get":  {
+                                                                      "summary":  "Verify admit card QR token",
+                                                                      "tags":  [
+                                                                                   "Admit Cards"
+                                                                               ],
+                                                                      "responses":  {
+                                                                                        "200":  {
+                                                                                                    "description":  "Successful operation"
+                                                                                                },
+                                                                                        "default":  {
+                                                                                                        "description":  "Operation rejected or unsuccessful"
+                                                                                                    }
+                                                                                    },
+                                                                      "security":  [
+
+                                                                                   ],
+                                                                      "parameters":  [
+                                                                                         {
+                                                                                             "name":  "token",
+                                                                                             "in":  "path",
+                                                                                             "schema":  {
+                                                                                                            "type":  "string",
+                                                                                                            "format":  "uuid"
+                                                                                                        },
+                                                                                             "required":  true
+                                                                                         }
+                                                                                     ]
+                                                                  }
+                                                      },
+                  "/api/admin/admit-cards/plan":  {
+                                                      "post":  {
+                                                                   "summary":  "Plan admit card jobs",
+                                                                   "tags":  [
+                                                                                "Administration"
+                                                                            ],
+                                                                   "responses":  {
+                                                                                     "200":  {
+                                                                                                 "description":  "Successful operation"
+                                                                                             },
+                                                                                     "default":  {
+                                                                                                     "description":  "Operation rejected or unsuccessful"
+                                                                                                 }
+                                                                                 },
+                                                                   "security":  [
+                                                                                    {
+                                                                                        "BearerAuth":  [
+
+                                                                                                       ]
+                                                                                    }
+                                                                                ],
+                                                                   "requestBody":  {
+                                                                                       "content":  {
+                                                                                                       "application/json":  {
+                                                                                                                                "schema":  {
+                                                                                                                                               "properties":  {
+                                                                                                                                                                  "examId":  {
+                                                                                                                                                                                 "type":  "string",
+                                                                                                                                                                                 "format":  "uuid"
+                                                                                                                                                                             }
+                                                                                                                                                              },
+                                                                                                                                               "type":  "object",
+                                                                                                                                               "required":  [
+                                                                                                                                                                "examId"
+                                                                                                                                                            ]
+                                                                                                                                           }
+                                                                                                                            }
+                                                                                                   },
+                                                                                       "required":  true
+                                                                                   }
+                                                               }
+                                                  },
+                  "/api/admin/admit-cards/status":  {
+                                                        "get":  {
+                                                                    "summary":  "Inspect admit card jobs",
+                                                                    "tags":  [
+                                                                                 "Administration"
+                                                                             ],
+                                                                    "responses":  {
+                                                                                      "200":  {
+                                                                                                  "description":  "Successful operation"
+                                                                                              },
+                                                                                      "default":  {
+                                                                                                      "description":  "Operation rejected or unsuccessful"
+                                                                                                  }
+                                                                                  },
+                                                                    "security":  [
+                                                                                     {
+                                                                                         "BearerAuth":  [
+
+                                                                                                        ]
+                                                                                     }
+                                                                                 ]
+                                                                }
+                                                    },
+                  "/api/uploads":  {
+                                       "post":  {
+                                                    "summary":  "Create resumable upload session",
+                                                    "tags":  [
+                                                                 "Scanning Hub"
+                                                             ],
+                                                    "responses":  {
+                                                                      "200":  {
+                                                                                  "description":  "Successful operation"
+                                                                              },
+                                                                      "default":  {
+                                                                                      "description":  "Operation rejected or unsuccessful"
+                                                                                  }
+                                                                  },
+                                                    "security":  [
+                                                                     {
+                                                                         "BearerAuth":  [
+
+                                                                                        ]
+                                                                     }
+                                                                 ],
+                                                    "requestBody":  {
+                                                                        "content":  {
+                                                                                        "application/json":  {
+                                                                                                                 "schema":  {
+                                                                                                                                "properties":  {
+                                                                                                                                                   "expectedParts":  {
+                                                                                                                                                                         "type":  "integer"
+                                                                                                                                                                     },
+                                                                                                                                                   "manifestHash":  {
+                                                                                                                                                                        "type":  "string"
+                                                                                                                                                                    },
+                                                                                                                                                   "expectedSheets":  {
+                                                                                                                                                                          "type":  "integer"
+                                                                                                                                                                      },
+                                                                                                                                                   "batchKey":  {
+                                                                                                                                                                    "type":  "string"
+                                                                                                                                                                },
+                                                                                                                                                   "examId":  {
+                                                                                                                                                                  "type":  "string",
+                                                                                                                                                                  "format":  "uuid"
+                                                                                                                                                              }
+                                                                                                                                               },
+                                                                                                                                "type":  "object",
+                                                                                                                                "required":  [
+                                                                                                                                                 "examId",
+                                                                                                                                                 "batchKey",
+                                                                                                                                                 "expectedParts",
+                                                                                                                                                 "expectedSheets",
+                                                                                                                                                 "manifestHash"
+                                                                                                                                             ]
+                                                                                                                            }
+                                                                                                             }
+                                                                                    },
+                                                                        "required":  true
+                                                                    }
+                                                }
+                                   },
+                  "/api/uploads/{id}/parts/{number}":  {
+                                                           "put":  {
+                                                                       "summary":  "Upload answer sheet batch part",
+                                                                       "tags":  [
+                                                                                    "Scanning Hub"
+                                                                                ],
+                                                                       "responses":  {
+                                                                                         "200":  {
+                                                                                                     "description":  "Successful operation"
+                                                                                                 },
+                                                                                         "default":  {
+                                                                                                         "description":  "Operation rejected or unsuccessful"
+                                                                                                     }
+                                                                                     },
+                                                                       "security":  [
+                                                                                        {
+                                                                                            "BearerAuth":  [
+
+                                                                                                           ]
+                                                                                        }
+                                                                                    ],
+                                                                       "parameters":  [
+                                                                                          {
+                                                                                              "name":  "id",
+                                                                                              "in":  "path",
+                                                                                              "schema":  {
+                                                                                                             "type":  "string",
+                                                                                                             "format":  "uuid"
+                                                                                                         },
+                                                                                              "required":  true
+                                                                                          },
+                                                                                          {
+                                                                                              "name":  "number",
+                                                                                              "in":  "path",
+                                                                                              "schema":  {
+                                                                                                             "type":  "integer"
+                                                                                                         },
+                                                                                              "required":  true
+                                                                                          }
+                                                                                      ],
+                                                                       "requestBody":  {
+                                                                                           "content":  {
+                                                                                                           "application/json":  {
+                                                                                                                                    "schema":  {
+                                                                                                                                                   "properties":  {
+                                                                                                                                                                      "content":  {
+                                                                                                                                                                                      "type":  "string",
+                                                                                                                                                                                      "contentEncoding":  "base64"
+                                                                                                                                                                                  },
+                                                                                                                                                                      "checksum":  {
+                                                                                                                                                                                       "type":  "string"
+                                                                                                                                                                                   }
+                                                                                                                                                                  },
+                                                                                                                                                   "type":  "object",
+                                                                                                                                                   "required":  [
+                                                                                                                                                                    "checksum",
+                                                                                                                                                                    "content"
+                                                                                                                                                                ]
+                                                                                                                                               }
+                                                                                                                                }
+                                                                                                       },
+                                                                                           "required":  true
+                                                                                       }
+                                                                   }
+                                                       },
+                  "/api/uploads/{id}":  {
+                                            "get":  {
+                                                        "summary":  "Inspect upload progress",
+                                                        "tags":  [
+                                                                     "Scanning Hub"
+                                                                 ],
+                                                        "responses":  {
+                                                                          "200":  {
+                                                                                      "description":  "Successful operation"
+                                                                                  },
+                                                                          "default":  {
+                                                                                          "description":  "Operation rejected or unsuccessful"
+                                                                                      }
+                                                                      },
+                                                        "security":  [
+                                                                         {
+                                                                             "BearerAuth":  [
+
+                                                                                            ]
+                                                                         }
+                                                                     ],
+                                                        "parameters":  [
+                                                                           {
+                                                                               "name":  "id",
+                                                                               "in":  "path",
+                                                                               "schema":  {
+                                                                                              "type":  "string",
+                                                                                              "format":  "uuid"
+                                                                                          },
+                                                                               "required":  true
+                                                                           }
+                                                                       ]
+                                                    }
+                                        },
+                  "/api/uploads/{id}/complete":  {
+                                                     "post":  {
+                                                                  "summary":  "Complete upload batch",
+                                                                  "tags":  [
+                                                                               "Scanning Hub"
+                                                                           ],
+                                                                  "responses":  {
+                                                                                    "200":  {
+                                                                                                "description":  "Successful operation"
+                                                                                            },
+                                                                                    "default":  {
+                                                                                                    "description":  "Operation rejected or unsuccessful"
+                                                                                                }
+                                                                                },
+                                                                  "security":  [
+                                                                                   {
+                                                                                       "BearerAuth":  [
+
+                                                                                                      ]
+                                                                                   }
+                                                                               ],
+                                                                  "parameters":  [
+                                                                                     {
+                                                                                         "name":  "id",
+                                                                                         "in":  "path",
+                                                                                         "schema":  {
+                                                                                                        "type":  "string",
+                                                                                                        "format":  "uuid"
+                                                                                                    },
+                                                                                         "required":  true
+                                                                                     }
+                                                                                 ]
+                                                              }
+                                                 },
+                  "/api/admin/answer-keys":  {
+                                                 "get":  {
+                                                             "summary":  "List answer key versions",
+                                                             "tags":  [
+                                                                          "Evaluation"
+                                                                      ],
+                                                             "responses":  {
+                                                                               "200":  {
+                                                                                           "description":  "Successful operation"
+                                                                                       },
+                                                                               "default":  {
+                                                                                               "description":  "Operation rejected or unsuccessful"
+                                                                                           }
+                                                                           },
+                                                             "security":  [
+                                                                              {
+                                                                                  "BearerAuth":  [
+
+                                                                                                 ]
+                                                                              }
+                                                                          ]
+                                                         },
+                                                 "post":  {
+                                                              "summary":  "Create answer key version",
+                                                              "tags":  [
+                                                                           "Evaluation"
+                                                                       ],
+                                                              "responses":  {
+                                                                                "200":  {
+                                                                                            "description":  "Successful operation"
+                                                                                        },
+                                                                                "default":  {
+                                                                                                "description":  "Operation rejected or unsuccessful"
+                                                                                            }
+                                                                            },
+                                                              "security":  [
+                                                                               {
+                                                                                   "BearerAuth":  [
+
+                                                                                                  ]
+                                                                               }
+                                                                           ]
+                                                          }
+                                             },
+                  "/api/admin/answer-keys/{id}":  {
+                                                      "get":  {
+                                                                  "summary":  "Get answer key version",
+                                                                  "tags":  [
+                                                                               "Evaluation"
+                                                                           ],
+                                                                  "responses":  {
+                                                                                    "200":  {
+                                                                                                "description":  "Successful operation"
+                                                                                            },
+                                                                                    "default":  {
+                                                                                                    "description":  "Operation rejected or unsuccessful"
+                                                                                                }
+                                                                                },
+                                                                  "security":  [
+                                                                                   {
+                                                                                       "BearerAuth":  [
+
+                                                                                                      ]
+                                                                                   }
+                                                                               ],
+                                                                  "parameters":  [
+                                                                                     {
+                                                                                         "name":  "id",
+                                                                                         "in":  "path",
+                                                                                         "schema":  {
+                                                                                                        "type":  "string",
+                                                                                                        "format":  "uuid"
+                                                                                                    },
+                                                                                         "required":  true
+                                                                                     }
+                                                                                 ]
+                                                              }
+                                                  },
+                  "/api/admin/scoring/run":  {
+                                                 "post":  {
+                                                              "summary":  "Run scoring and normalisation",
+                                                              "tags":  [
+                                                                           "Evaluation"
+                                                                       ],
+                                                              "responses":  {
+                                                                                "200":  {
+                                                                                            "description":  "Successful operation"
+                                                                                        },
+                                                                                "default":  {
+                                                                                                "description":  "Operation rejected or unsuccessful"
+                                                                                            }
+                                                                            },
+                                                              "security":  [
+                                                                               {
+                                                                                   "BearerAuth":  [
+
+                                                                                                  ]
+                                                                               }
+                                                                           ]
+                                                          }
+                                             },
+                  "/api/results/{examId}":  {
+                                                "get":  {
+                                                            "summary":  "Get authenticated candidate result",
+                                                            "tags":  [
+                                                                         "Results"
+                                                                     ],
+                                                            "responses":  {
+                                                                              "200":  {
+                                                                                          "description":  "Successful operation"
+                                                                                      },
+                                                                              "default":  {
+                                                                                              "description":  "Operation rejected or unsuccessful"
+                                                                                          }
+                                                                          },
+                                                            "security":  [
+                                                                             {
+                                                                                 "BearerAuth":  [
+
+                                                                                                ]
+                                                                             }
+                                                                         ],
+                                                            "parameters":  [
+                                                                               {
+                                                                                   "name":  "examId",
+                                                                                   "in":  "path",
+                                                                                   "schema":  {
+                                                                                                  "type":  "string",
+                                                                                                  "format":  "uuid"
+                                                                                              },
+                                                                                   "required":  true
+                                                                               }
+                                                                           ]
+                                                        }
+                                            },
+                  "/api/admin/publication/revisions":  {
+                                                           "get":  {
+                                                                       "summary":  "List result revisions",
+                                                                       "tags":  [
+                                                                                    "Publication"
+                                                                                ],
+                                                                       "responses":  {
+                                                                                         "200":  {
+                                                                                                     "description":  "Successful operation"
+                                                                                                 },
+                                                                                         "default":  {
+                                                                                                         "description":  "Operation rejected or unsuccessful"
+                                                                                                     }
+                                                                                     },
+                                                                       "security":  [
+                                                                                        {
+                                                                                            "BearerAuth":  [
+
+                                                                                                           ]
+                                                                                        }
+                                                                                    ]
+                                                                   }
+                                                       },
+                  "/api/admin/publication/activate":  {
+                                                          "post":  {
+                                                                       "summary":  "Activate scheduled publication",
+                                                                       "tags":  [
+                                                                                    "Publication"
+                                                                                ],
+                                                                       "responses":  {
+                                                                                         "200":  {
+                                                                                                     "description":  "Successful operation"
+                                                                                                 },
+                                                                                         "default":  {
+                                                                                                         "description":  "Operation rejected or unsuccessful"
+                                                                                                     }
+                                                                                     },
+                                                                       "security":  [
+                                                                                        {
+                                                                                            "BearerAuth":  [
+
+                                                                                                           ]
+                                                                                        }
+                                                                                    ]
+                                                                   }
+                                                      },
+                  "/api/admin/notifications/status":  {
+                                                          "get":  {
+                                                                      "summary":  "Inspect notification jobs",
+                                                                      "tags":  [
+                                                                                   "Notifications"
+                                                                               ],
+                                                                      "responses":  {
+                                                                                        "200":  {
+                                                                                                    "description":  "Successful operation"
+                                                                                                },
+                                                                                        "default":  {
+                                                                                                        "description":  "Operation rejected or unsuccessful"
+                                                                                                    }
+                                                                                    },
+                                                                      "security":  [
+                                                                                       {
+                                                                                           "BearerAuth":  [
+
+                                                                                                          ]
+                                                                                       }
+                                                                                   ]
+                                                                  }
+                                                      },
+                  "/api/internal/publication-readiness":  {
+                                                              "get":  {
+                                                                          "summary":  "Verify publication readiness",
+                                                                          "tags":  [
+                                                                                       "Internal"
+                                                                                   ],
+                                                                          "responses":  {
+                                                                                            "200":  {
+                                                                                                        "description":  "Successful operation"
+                                                                                                    },
+                                                                                            "default":  {
+                                                                                                            "description":  "Operation rejected or unsuccessful"
+                                                                                                        }
+                                                                                        },
+                                                                          "security":  [
+                                                                                           {
+                                                                                               "InternalSecret":  [
+
+                                                                                                                  ]
+                                                                                           }
+                                                                                       ],
+                                                                          "servers":  [
+                                                                                          {
+                                                                                              "url":  "http://localhost:3003"
+                                                                                          }
+                                                                                      ],
+                                                                          "parameters":  [
+                                                                                             {
+                                                                                                 "name":  "examId",
+                                                                                                 "in":  "query",
+                                                                                                 "schema":  {
+                                                                                                                "type":  "string",
+                                                                                                                "format":  "uuid"
+                                                                                                            },
+                                                                                                 "required":  true
+                                                                                             },
+                                                                                             {
+                                                                                                 "name":  "keyVersionId",
+                                                                                                 "in":  "query",
+                                                                                                 "schema":  {
+                                                                                                                "type":  "string",
+                                                                                                                "format":  "uuid"
+                                                                                                            },
+                                                                                                 "required":  true
+                                                                                             },
+                                                                                             {
+                                                                                                 "name":  "scoringRunId",
+                                                                                                 "in":  "query",
+                                                                                                 "schema":  {
+                                                                                                                "type":  "string",
+                                                                                                                "format":  "uuid"
+                                                                                                            },
+                                                                                                 "required":  true
+                                                                                             },
+                                                                                             {
+                                                                                                 "name":  "normalisationVersionId",
+                                                                                                 "in":  "query",
+                                                                                                 "schema":  {
+                                                                                                                "type":  "string",
+                                                                                                                "format":  "uuid"
+                                                                                                            },
+                                                                                                 "required":  true
+                                                                                             }
+                                                                                         ]
+                                                                      }
+                                                          },
+                  "/health":  {
+                                  "get":  {
+                                              "summary":  "Gateway health check",
+                                              "tags":  [
+                                                           "System"
+                                                       ],
+                                              "responses":  {
+                                                                "200":  {
+                                                                            "description":  "Successful operation"
+                                                                        },
+                                                                "default":  {
+                                                                                "description":  "Operation rejected or unsuccessful"
+                                                                            }
+                                                            },
+                                              "security":  [
+
+                                                           ]
+                                          }
+                              },
+                  "/":  {
+                            "get":  {
+                                        "summary":  "Gateway service metadata",
+                                        "tags":  [
+                                                     "System"
+                                                 ],
+                                        "responses":  {
+                                                          "200":  {
+                                                                      "description":  "Successful operation"
+                                                                  },
+                                                          "default":  {
+                                                                          "description":  "Operation rejected or unsuccessful"
+                                                                      }
+                                                      },
+                                        "security":  [
+
+                                                     ]
+                                    }
+                        }
+              },
+    "components":  {
+                       "securitySchemes":  {
+                                               "InternalSecret":  {
+                                                                      "name":  "x-internal-secret",
+                                                                      "in":  "header",
+                                                                      "type":  "apiKey"
+                                                                  },
+                                               "BearerAuth":  {
+                                                                  "scheme":  "bearer",
+                                                                  "type":  "http",
+                                                                  "bearerFormat":  "JWT"
+                                                              },
+                                               "PaymentSignature":  {
+                                                                        "name":  "x-payment-signature",
+                                                                        "in":  "header",
+                                                                        "type":  "apiKey"
+                                                                    }
+                                           }
+                   }
+}
