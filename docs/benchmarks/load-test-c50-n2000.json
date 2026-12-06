@@ -1,0 +1,23 @@
+{
+  "generatedAt": "2026-12-06T06:40:59.866Z",
+  "endpoint": "http://127.0.0.1:3004/api/results/11111111-1111-4111-8111-111111111111",
+  "totalRequests": 2000,
+  "concurrency": 50,
+  "uniqueCandidates": 9,
+  "successfulRequests": 2000,
+  "failedRequests": 0,
+  "errorRatePercent": 0,
+  "durationSeconds": 4.08,
+  "requestsPerSecond": 489.96,
+  "successfulRequestsPerSecond": 489.96,
+  "averageLatencyMs": 99.86,
+  "p50LatencyMs": 98.43,
+  "p95LatencyMs": 113.05,
+  "p99LatencyMs": 173.22,
+  "maxLatencyMs": 208.34,
+  "httpStatusCounts": {
+    "200": 2000
+  },
+  "errors": {},
+  "status": "PASS"
+}

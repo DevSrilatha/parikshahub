@@ -46,7 +46,10 @@
     "scenario:4": "tsx scripts/test-admit-card-recovery.ts",
     "scenario:7": "tsx scripts/test-upload-scenario.ts",
     "scenario:10": "tsx scripts/test-rescoring-scenario.ts",
-    "scenario:10:publication": "tsx scripts/test-publication-scenario.ts"
+    "scenario:10:publication": "tsx scripts/test-publication-scenario.ts",
+    "test:scenarios": "node scripts/run-scenarios.mjs",
+    "benchmark:allocation": "tsx scripts/benchmark-allocation.ts",
+    "test:load:results": "tsx scripts/load-test-results.ts"
   },
   "engines": {
     "node": ">=24.0.0",
@@ -82,6 +85,5 @@
     "@esbuild-kit/core-utils": {
       "esbuild": "0.25.12"
     }
-  },
-  "scripts:benchmark:allocation": "tsx scripts/benchmark-allocation.ts"
+  }
 }
