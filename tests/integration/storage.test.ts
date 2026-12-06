@@ -4,7 +4,7 @@ import { describe, expect, it, beforeAll, afterAll } from "vitest";
 import { ObjectStorage } from "../../packages/storage/src/index.js";
 
 const storage = new ObjectStorage({
-  endPoint: "localhost",
+  endPoint: process.env.STORAGE_TEST_HOST ?? "localhost",
   port: 9000,
   useSSL: false,
   accessKey: "parikshahub",
@@ -68,3 +68,4 @@ describe("MinIO integration", () => {
     }
   });
 });
+
