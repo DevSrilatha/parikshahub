@@ -1,3 +1,5 @@
+import { answerKeyRouter } from "./routes/answer-keys.js";
+import { evaluationAdminRouter } from "./routes/admin.js";
 import { uploadRouter } from "./routes/uploads.js";
 import express from "express";
 import cors from "cors";
@@ -27,3 +29,8 @@ app.get("/", (_req, res) => {
 });
 
 app.use("/api", uploadRouter);
+
+app.use("/api", evaluationAdminRouter);
+
+
+app.use("/api", answerKeyRouter);

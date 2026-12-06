@@ -34,7 +34,13 @@
     "worker:admit-card": "tsx scripts/admit-card-worker.ts",
     "sim:sms": "node simulators/sms/src/server.mjs",
     "sim:whatsapp": "node simulators/whatsapp/src/server.mjs",
-    "worker:notification": "tsx scripts/notification-worker.ts"
+    "worker:notification": "tsx scripts/notification-worker.ts",
+    "auth:admin": "tsx scripts/create-admin-token.ts",
+    "auth:hub": "tsx scripts/create-hub-token.ts",
+    "auth:department": "tsx scripts/create-department-token.ts",
+    "start:all": "node scripts/start-all.mjs",
+    "seed:demo": "tsx scripts/seed-demo.ts",
+    "auth:demo": "tsx scripts/create-demo-tokens.ts"
   },
   "engines": {
     "node": ">=24.0.0",

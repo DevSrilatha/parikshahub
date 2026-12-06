@@ -1,3 +1,4 @@
+import { publicationAdminRouter } from "./routes/admin.js";
 import { resultRouter } from "./routes/results.js";
 import express from "express";
 import cors from "cors";
@@ -27,3 +28,6 @@ app.get("/", (_req, res) => {
 });
 
 app.use("/api", resultRouter);
+
+app.use("/api", publicationAdminRouter);
+

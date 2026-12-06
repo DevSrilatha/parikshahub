@@ -1,3 +1,4 @@
+import { examAdminRouter } from "./routes/admin.js";
 import { admitCardRouter } from "./routes/admit-card.js";
 import { allocationRouter } from "./routes/allocation.js";
 import express from "express";
@@ -30,3 +31,6 @@ app.get("/", (_req, res) => {
 app.use("/api", allocationRouter);
 
 app.use("/api", admitCardRouter);
+
+app.use("/api", examAdminRouter);
+

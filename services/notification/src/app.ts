@@ -1,3 +1,4 @@
+import { notificationAdminRouter } from "./routes/admin.js";
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
@@ -24,3 +25,6 @@ app.get("/", (_req, res) => {
     version: "1.0.0",
   });
 });
+
+app.use("/api", notificationAdminRouter);
+
