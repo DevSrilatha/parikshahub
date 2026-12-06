@@ -435,6 +435,92 @@ uploadRouter.post(
   }),
 );
 
+uploadRouter.get(
+  "/internal/publication-readiness",
+  route(async (req, res) => {
+    const secret = process.env.INTERNAL_API_SECRET;
+
+    if (
+      !secret ||
+      req.header("x-internal-secret") !== secret
+    ) {
+      throw new UploadError(403, "Access denied");
+    }
+
+    const data = z.object({
+      examId: uuid,
+      keyVersionId: uuid,
+      scoringRunId: uuid,
+      normalisationVersionId: uuid,
+    }).parse(req.query);
+
+    const result = await pool().query(
+      `SELECT
+         k.status AS key_status,
+         k.reason,
+         sr.status AS run_status,
+         sr.expected_count,
+         sr.completed_count,
+         (
+           SELECT COUNT(*)::int
+           FROM scores sc
+           WHERE sc.key_version_id=k.id
+         ) AS score_count,
+         (
+           SELECT COUNT(*)::int
+           FROM normalised_scores ns
+           JOIN scores sc ON sc.id=ns.score_id
+           WHERE ns.normalisation_version_id=nv.id
+           AND sc.key_version_id=k.id
+         ) AS normalised_count,
+         (
+           SELECT COUNT(*)::int
+           FROM attendance a
+           WHERE a.exam_id=k.exam_id
+           AND a.status='PRESENT'
+         ) AS attendance_count
+       FROM answer_key_versions k
+       JOIN scoring_runs sr
+         ON sr.key_version_id=k.id
+         AND sr.exam_id=k.exam_id
+       JOIN normalisation_versions nv
+         ON nv.scoring_run_id=sr.id
+       WHERE k.exam_id=$1
+       AND k.id=$2
+       AND sr.id=$3
+       AND nv.id=$4`,
+      [
+        data.examId,
+        data.keyVersionId,
+        data.scoringRunId,
+        data.normalisationVersionId,
+      ],
+    );
+
+    const row = result.rows[0];
+
+    if (!row) {
+      throw new UploadError(
+        409, "Scoring references do not match",
+      );
+    }
+
+    const ready =
+      row.key_status === "FINAL" &&
+      row.run_status === "COMPLETED" &&
+      row.expected_count > 0 &&
+      row.expected_count === row.completed_count &&
+      row.expected_count === row.score_count &&
+      row.expected_count === row.normalised_count &&
+      row.expected_count === row.attendance_count;
+
+    res.json({
+      ready,
+      ...row,
+    });
+  }),
+);
+
 uploadRouter.use((error: unknown, _req: Request, res: Response, _next: NextFunction) => {
   if (error instanceof UploadError) {
     res.status(error.status).json({ error: error.message });
@@ -449,3 +535,4 @@ uploadRouter.use((error: unknown, _req: Request, res: Response, _next: NextFunct
   console.error("Upload operation failed");
   res.status(500).json({ error: "UPLOAD_FAILED" });
 });
+

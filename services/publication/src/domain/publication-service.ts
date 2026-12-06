@@ -27,7 +27,59 @@ export interface PublicationInput {
   candidates: CandidateResult[];
 }
 
+async function verifyPublicationReadiness(input: {
+  examId: string;
+  keyVersionId: string;
+  scoringRunId: string;
+  normalisationVersionId: string;
+  expectedCount: number;
+}) {
+  const secret = process.env.INTERNAL_API_SECRET;
+
+  if (!secret) {
+    throw new Error("Internal API authentication unavailable");
+  }
+
+  const base =
+    process.env.EVALUATION_URL ??
+    "http://127.0.0.1:3003";
+
+  const params = new URLSearchParams({
+    examId: input.examId,
+    keyVersionId: input.keyVersionId,
+    scoringRunId: input.scoringRunId,
+    normalisationVersionId:
+      input.normalisationVersionId,
+  });
+
+  const response = await fetch(
+    `${base}/api/internal/publication-readiness?${params}`,
+    {
+      headers: {
+        "x-internal-secret": secret,
+      },
+      signal: AbortSignal.timeout(5000),
+    },
+  );
+
+  if (!response.ok) {
+    throw new Error("Unable to verify scoring readiness");
+  }
+
+  const result = await response.json();
+
+  if (
+    result.ready !== true ||
+    result.expected_count !== input.expectedCount
+  ) {
+    throw new Error(
+      "Publication requires complete final-key scores",
+    );
+  }
+}
+
 export async function preparePublication(input: PublicationInput) {
+  await verifyPublicationReadiness(input);
   if (input.expectedCount <= 0 || input.candidates.length !== input.expectedCount) {
     throw new Error("Incomplete scoring results");
   }
@@ -189,6 +241,15 @@ export async function activatePublication(revisionId: string, now = new Date()) 
       throw new Error("Publication time not reached");
     }
 
+    await verifyPublicationReadiness({
+      examId,
+      keyVersionId: revision.key_version_id,
+      scoringRunId: revision.scoring_run_id,
+      normalisationVersionId:
+        revision.normalisation_version_id,
+      expectedCount: revision.expected_count,
+    });
+
     const counts = await client.query(
       `SELECT
         (SELECT count(*) FROM candidate_results
@@ -273,3 +334,4 @@ export async function activatePublication(revisionId: string, now = new Date()) 
     await db.close();
   }
 }
+

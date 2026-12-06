@@ -44,7 +44,9 @@
     "scenario:1": "tsx scripts/test-payment-recovery.ts",
     "scenario:2": "tsx scripts/test-allocation-scenario.ts",
     "scenario:4": "tsx scripts/test-admit-card-recovery.ts",
-    "scenario:7": "tsx scripts/test-upload-scenario.ts"
+    "scenario:7": "tsx scripts/test-upload-scenario.ts",
+    "scenario:10": "tsx scripts/test-rescoring-scenario.ts",
+    "scenario:10:publication": "tsx scripts/test-publication-scenario.ts"
   },
   "engines": {
     "node": ">=24.0.0",
