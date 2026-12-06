@@ -49,7 +49,10 @@
     "scenario:10:publication": "tsx scripts/test-publication-scenario.ts",
     "test:scenarios": "node scripts/run-scenarios.mjs",
     "benchmark:allocation": "tsx scripts/benchmark-allocation.ts",
-    "test:load:results": "tsx scripts/load-test-results.ts"
+    "test:load:results": "tsx scripts/load-test-results.ts",
+    "seed:inventory": "tsx scripts/seed-exam-inventory.ts",
+    "worker:eligibility": "node scripts/eligibility-worker.mjs",
+    "seed:runtime": "node scripts/seed-runtime.mjs"
   },
   "engines": {
     "node": ">=24.0.0",

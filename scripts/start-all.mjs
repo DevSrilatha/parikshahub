@@ -30,7 +30,7 @@ function run(command, args) {
     const child = spawn(command, args, {
       cwd: root,
       stdio: "inherit",
-      shell: windows,
+      shell: false,
       env: environment,
     });
 
@@ -47,9 +47,9 @@ function launch(name, args) {
   const log = resolve(logDir, `${name}.log`);
   const fd = openSync(log, "a");
 
-  const child = spawn("npm", args, {
+  const child = spawn(process.execPath, [process.env.npm_execpath, ...args], {
     cwd: root,
-    shell: windows,
+    shell: false,
     env: environment,
     stdio: ["ignore", fd, fd],
   });
@@ -112,7 +112,7 @@ async function shutdown() {
 
     if (windows) {
       try {
-        await run("taskkill", [
+        await run(resolve(process.env.SystemRoot ?? "C:/Windows", "System32", "taskkill.exe"), [
           "/PID", String(child.pid), "/T", "/F",
         ]);
       } catch {
@@ -234,4 +234,6 @@ main().catch(async (error) => {
   await shutdown();
   process.exitCode = 1;
 });
+
+
 

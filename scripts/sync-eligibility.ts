@@ -41,7 +41,17 @@ async function main() {
         `SELECT id, envelope
          FROM outbox_events
          WHERE event_type = 'application.eligible'
-         AND status IN ('PENDING', 'FAILED')
+         AND (
+    (
+        status IN ('PENDING', 'FAILED')
+        AND next_attempt_at <= now()
+    )
+    OR
+    (
+        status = 'PROCESSING'
+        AND lease_expires_at <= now()
+    )
+)
          ORDER BY created_at
          LIMIT 1000
          FOR UPDATE SKIP LOCKED`,
@@ -71,7 +81,7 @@ async function main() {
         await financeClient.query(
           `UPDATE outbox_events
            SET status = 'PUBLISHED',
-               published_at = now()
+               published_at = now(), claim_token = NULL, lease_expires_at = NULL
            WHERE id = $1`,
           [row.id],
         );
@@ -181,3 +191,5 @@ main().catch((error) => {
   console.error(error);
   process.exitCode = 1;
 });
+
+

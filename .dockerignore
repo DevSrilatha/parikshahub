@@ -10,3 +10,10 @@
 *.key
 .vscode
 .data
+
+# Local generated artefacts
+generated/
+.payment-simulator-state.json*
+**/.vite
+**/*.tsbuildinfo
+

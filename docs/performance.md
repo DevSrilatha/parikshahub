@@ -85,3 +85,14 @@ interpreted as production-scale capacity guarantees.
 
 Raw result lookup benchmark reports are available in
 docs/benchmarks/.
+
+## Benchmark Machine Specifications
+
+- CPU: AMD Ryzen 5 5625U with Radeon Graphics         
+- Physical cores: 6
+- Logical processors: 12
+- RAM: 11.34 GB
+- Node.js: v24.18.0
+- Docker: Docker version 29.10.1, build c48360f
+- Operating system: Windows 11
+

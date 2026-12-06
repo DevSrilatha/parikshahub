@@ -201,7 +201,8 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-server.listen(4001, "127.0.0.1", () => {
+server.listen(4001, (process.env.SIMULATOR_HOST ?? "127.0.0.1"), () => {
   console.log("Payment simulator running on port 4001");
 });
+
 

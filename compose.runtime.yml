@@ -1,0 +1,200 @@
+x-runtime-environment: &runtime-environment
+  NODE_ENV: production
+  POSTGRES_HOST: postgres
+  POSTGRES_PORT: "5432"
+
+  APPLICATION_FINANCE_DATABASE_URL: postgresql://application_finance_user:finance_local_dev@postgres:5432/application_finance_db
+
+  EXAM_OPERATIONS_DATABASE_URL: postgresql://exam_operations_user:exam_local_dev@postgres:5432/exam_operations_db
+
+  EVALUATION_DATABASE_URL: postgresql://evaluation_user:evaluation_local_dev@postgres:5432/evaluation_db
+
+  PUBLICATION_DATABASE_URL: postgresql://publication_user:publication_local_dev@postgres:5432/publication_db
+
+  NOTIFICATION_DATABASE_URL: postgresql://notification_user:notification_local_dev@postgres:5432/notification_db
+
+  RABBITMQ_URL: amqp://${RABBITMQ_USER}:${RABBITMQ_PASSWORD}@rabbitmq:5672
+  REDIS_URL: redis://redis:6379
+  MINIO_ENDPOINT: http://minio:9000
+
+  APPLICATION_FINANCE_URL: http://application-finance:3001
+  EXAM_OPERATIONS_URL: http://exam-operations:3002
+  EVALUATION_URL: http://evaluation:3003
+  PUBLICATION_URL: http://publication:3004
+  NOTIFICATION_URL: http://notification:3005
+
+  PAYMENT_GATEWAY_URL: http://payment:4001
+  PAYMENT_SIMULATOR_URL: http://payment:4001
+  PAYMENT_CALLBACK_URL: http://application-finance:3001/api/payments/callback
+
+  SMS_SIMULATOR_URL: http://sms:4002
+  WHATSAPP_SIMULATOR_URL: http://whatsapp:4003
+
+  ADMIT_CARD_DIRECTORY: /app/generated/admit-cards
+  SCAN_STORAGE_DIRECTORY: /app/generated/scans
+
+  PUBLIC_API_URL: http://localhost:3002
+  VITE_API_URL: http://localhost:3000/api
+
+  SIMULATOR_HOST: 0.0.0.0
+
+x-runtime: &runtime
+  image: parikshahub-runtime:local
+  pull_policy: never
+  env_file:
+    - .env
+  environment:
+    <<: *runtime-environment
+  networks:
+    - parikshahub-network
+  volumes:
+    - runtime_generated:/app/generated
+
+services:
+  runtime-init:
+    <<: *runtime
+    build:
+      context: .
+      dockerfile: infra/docker/runtime.Dockerfile
+    restart: "no"
+    command:
+      - sh
+      - -c
+      - npm run db:migrate && npm run mq:setup && npm run seed:inventory
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+
+  application-finance:
+    <<: *runtime
+    command: ["npm", "run", "start", "-w", "services/application-finance"]
+    ports:
+      - "127.0.0.1:3001:3001"
+    depends_on:
+      runtime-init:
+        condition: service_completed_successfully
+
+  exam-operations:
+    <<: *runtime
+    command: ["npm", "run", "start", "-w", "services/exam-operations"]
+    ports:
+      - "127.0.0.1:3002:3002"
+    depends_on:
+      runtime-init:
+        condition: service_completed_successfully
+
+  evaluation:
+    <<: *runtime
+    command: ["npm", "run", "start", "-w", "services/evaluation"]
+    ports:
+      - "127.0.0.1:3003:3003"
+    depends_on:
+      runtime-init:
+        condition: service_completed_successfully
+
+  publication:
+    <<: *runtime
+    command: ["npm", "run", "start", "-w", "services/publication"]
+    ports:
+      - "127.0.0.1:3004:3004"
+    depends_on:
+      runtime-init:
+        condition: service_completed_successfully
+
+  notification:
+    <<: *runtime
+    command: ["npm", "run", "start", "-w", "services/notification"]
+    ports:
+      - "127.0.0.1:3005:3005"
+    depends_on:
+      runtime-init:
+        condition: service_completed_successfully
+
+  gateway:
+    <<: *runtime
+    command: ["npm", "run", "start", "-w", "apps/gateway"]
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      runtime-init:
+        condition: service_completed_successfully
+
+  web:
+    <<: *runtime
+    command: ["npm", "run", "dev", "-w", "apps/web", "--", "--host", "0.0.0.0"]
+    ports:
+      - "127.0.0.1:5173:5173"
+    depends_on:
+      gateway:
+        condition: service_started
+
+  payment:
+    <<: *runtime
+    command: ["npm", "run", "sim:payment"]
+    ports:
+      - "127.0.0.1:4001:4001"
+    depends_on:
+      runtime-init:
+        condition: service_completed_successfully
+
+  sms:
+    <<: *runtime
+    command: ["npm", "run", "sim:sms"]
+    ports:
+      - "127.0.0.1:4002:4002"
+
+  whatsapp:
+    <<: *runtime
+    command: ["npm", "run", "sim:whatsapp"]
+    ports:
+      - "127.0.0.1:4003:4003"
+
+  admit-card-worker:
+    <<: *runtime
+    command: ["npm", "run", "worker:admit-card"]
+    depends_on:
+      runtime-init:
+        condition: service_completed_successfully
+
+  notification-worker:
+    <<: *runtime
+    command: ["npm", "run", "worker:notification"]
+    depends_on:
+      runtime-init:
+        condition: service_completed_successfully
+      sms:
+        condition: service_started
+      whatsapp:
+        condition: service_started
+
+  eligibility-worker:
+    <<: *runtime
+    restart: unless-stopped
+    command: ["npm", "run", "worker:eligibility"]
+    depends_on:
+      runtime-init:
+        condition: service_completed_successfully
+
+  demo-seed:
+    <<: *runtime
+    restart: "no"
+    command: ["npm", "run", "seed:runtime"]
+    depends_on:
+      runtime-init:
+        condition: service_completed_successfully
+      gateway:
+        condition: service_started
+      application-finance:
+        condition: service_started
+
+volumes:
+  runtime_generated:
+
+
+

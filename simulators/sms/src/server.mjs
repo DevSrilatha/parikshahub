@@ -1,3 +1,4 @@
+import process from "node:process";
 import http from "node:http";
 import console from "node:console";
 import { randomUUID } from "node:crypto";
@@ -52,6 +53,8 @@ http
       res.end("{}");
     }
   })
-  .listen(4002, "127.0.0.1", () => {
+  .listen(4002, (process.env.SIMULATOR_HOST ?? "127.0.0.1"), () => {
     console.log("SMS simulator running on port 4002");
   });
+
+
