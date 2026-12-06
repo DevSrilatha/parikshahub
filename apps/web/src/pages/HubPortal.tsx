@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 
 const API =
   import.meta.env.VITE_API_URL ??
@@ -25,7 +25,7 @@ type Session = {
   id?: string;
   sessionId?: string;
   status?: string;
-  missingParts?: number[];
+  missing?: number[];
   receivedParts?: number[];
   session?: {
     id: string;
@@ -244,12 +244,12 @@ export default function HubPortal() {
       `/uploads/${sessionId}`,
     );
 
-    if (Array.isArray(response.missingParts)) {
+    if (Array.isArray(response.missing)) {
       setSent(
         parts
           .filter(
             (part) =>
-              !response.missingParts?.includes(part.number),
+              !response.missing?.includes(part.number),
           )
           .map((part) => part.number),
       );
@@ -263,7 +263,7 @@ export default function HubPortal() {
       `/uploads/${sessionId}`,
     );
 
-    const missing = status.missingParts;
+    const missing = status.missing;
 
     if (!Array.isArray(missing)) {
       throw new Error(
@@ -522,3 +522,4 @@ export default function HubPortal() {
     </div>
   );
 }
+
