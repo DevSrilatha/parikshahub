@@ -43,7 +43,8 @@
     "auth:demo": "tsx scripts/create-demo-tokens.ts",
     "scenario:1": "tsx scripts/test-payment-recovery.ts",
     "scenario:2": "tsx scripts/test-allocation-scenario.ts",
-    "scenario:4": "tsx scripts/test-admit-card-recovery.ts"
+    "scenario:4": "tsx scripts/test-admit-card-recovery.ts",
+    "scenario:7": "tsx scripts/test-upload-scenario.ts"
   },
   "engines": {
     "node": ">=24.0.0",
