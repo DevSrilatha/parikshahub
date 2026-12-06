@@ -40,7 +40,8 @@
     "auth:department": "tsx scripts/create-department-token.ts",
     "start:all": "node scripts/start-all.mjs",
     "seed:demo": "tsx scripts/seed-demo.ts",
-    "auth:demo": "tsx scripts/create-demo-tokens.ts"
+    "auth:demo": "tsx scripts/create-demo-tokens.ts",
+    "scenario:1": "tsx scripts/test-payment-recovery.ts"
   },
   "engines": {
     "node": ">=24.0.0",

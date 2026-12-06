@@ -1,6 +1,6 @@
 import { Router } from "express";
 import type { Request, Response, NextFunction } from "express";
-import { randomUUID } from "node:crypto";
+import { randomUUID, createHmac, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { verifyToken } from "@parikshahub/packages-contracts";
 import { createDatabase } from "../db/client.js";
@@ -14,7 +14,7 @@ function pool() {
   return database.pool;
 }
 
-const gateway = process.env.PAYMENT_SIMULATOR_URL ?? "http://127.0.0.1:4001";
+const gateway = () => process.env.PAYMENT_SIMULATOR_URL ?? "http://127.0.0.1:4001";
 
 class PaymentError extends Error {
   constructor(
@@ -76,7 +76,7 @@ async function reconcile(paymentId: string) {
 
   try {
     const response = await fetch(
-      `${gateway}/payments/status?key=${encodeURIComponent(payment.idempotency_key)}`,
+      `${gateway()}/payments/status?key=${encodeURIComponent(payment.idempotency_key)}`,
       { signal: AbortSignal.timeout(5000) },
     );
 
@@ -242,7 +242,7 @@ paymentRouter.post(
     let accepted: boolean;
 
     try {
-      const response = await fetch(`${gateway}/payments`, {
+      const response = await fetch(`${gateway()}/payments`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -300,6 +300,121 @@ paymentRouter.post(
   }),
 );
 
+const callbackSchema = z.object({
+  eventId: z.string().min(1).max(200),
+  idempotencyKey: z.string().min(1),
+  gatewayReference: z.string().uuid(),
+  amountPaise: z.literal(50000),
+  status: z.enum(["CONFIRMED", "FAILED"]),
+  occurredAt: z.string().datetime(),
+});
+
+paymentRouter.post(
+  "/payments/callback",
+  route(async (req, res) => {
+    const secret = process.env.PAYMENT_CALLBACK_SECRET;
+
+    if (!secret) {
+      throw new PaymentError(
+        503, "Callback signing not configured",
+      );
+    }
+
+    const signature = req.header("x-payment-signature");
+
+    if (!signature || !/^[a-f0-9]{64}$/i.test(signature)) {
+      throw new PaymentError(401, "Invalid signature");
+    }
+
+    const expected = createHmac("sha256", secret)
+      .update(JSON.stringify(req.body))
+      .digest();
+
+    const received = Buffer.from(signature, "hex");
+
+    if (!timingSafeEqual(expected, received)) {
+      throw new PaymentError(401, "Invalid signature");
+    }
+
+    const event = callbackSchema.parse(req.body);
+
+    const lookup = await pool().query(
+      `SELECT * FROM payments
+       WHERE idempotency_key=$1
+       AND purpose='EXAM_FEE'`,
+      [event.idempotencyKey],
+    );
+
+    const payment = lookup.rows[0];
+
+    if (!payment) {
+      throw new PaymentError(404, "Payment not found");
+    }
+
+    if (payment.amount_paise !== event.amountPaise) {
+      throw new PaymentError(409, "Amount mismatch");
+    }
+
+    if (
+      payment.gateway_reference &&
+      payment.gateway_reference !== event.gatewayReference
+    ) {
+      throw new PaymentError(409, "Gateway reference mismatch");
+    }
+
+    const recorded = await pool().query(
+      `INSERT INTO payment_callbacks
+       (gateway_event_id,payment_id,payload)
+       VALUES ($1,$2,$3::jsonb)
+       ON CONFLICT (gateway_event_id) DO NOTHING
+       RETURNING id`,
+      [
+        event.eventId,
+        payment.id,
+        JSON.stringify(event),
+      ],
+    );
+
+    const duplicate = recorded.rowCount === 0;
+
+    if (duplicate) {
+      const previous = await pool().query(
+        `SELECT payment_id,
+                payload = $2::jsonb AS same_payload
+         FROM payment_callbacks
+         WHERE gateway_event_id=$1`,
+        [
+          event.eventId,
+          JSON.stringify(event),
+        ],
+      );
+
+      if (
+        previous.rows[0]?.payment_id !== payment.id ||
+        previous.rows[0]?.same_payload !== true
+      ) {
+        throw new PaymentError(
+          409, "Callback event conflict",
+        );
+      }
+    }
+
+    // Reconcile even on duplicate delivery.
+    // A previous attempt may have crashed after recording
+    // the callback but before confirming the payment.
+    const result = await reconcile(payment.id);
+
+    res.status(
+      result.status === "CONFIRMED" ? 200 : 202,
+    ).json({
+      received: true,
+      duplicate,
+      paymentId: payment.id,
+      status: result.status,
+    });
+  }),
+);
+
 paymentRouter.use((error: unknown, _req: Request, res: Response, _next: NextFunction) => {
   if (error instanceof PaymentError) {
     res.status(error.status).json({
@@ -321,3 +436,4 @@ paymentRouter.use((error: unknown, _req: Request, res: Response, _next: NextFunc
     error: "PAYMENT_OPERATION_FAILED",
   });
 });
+
