@@ -42,7 +42,8 @@
     "seed:demo": "tsx scripts/seed-demo.ts",
     "auth:demo": "tsx scripts/create-demo-tokens.ts",
     "scenario:1": "tsx scripts/test-payment-recovery.ts",
-    "scenario:2": "tsx scripts/test-allocation-scenario.ts"
+    "scenario:2": "tsx scripts/test-allocation-scenario.ts",
+    "scenario:4": "tsx scripts/test-admit-card-recovery.ts"
   },
   "engines": {
     "node": ">=24.0.0",

@@ -10,7 +10,16 @@ import {
 config();
 
 async function main() {
-  console.log("Admit card worker started");
+  let completed = 0;
+
+  const crashAfter = Number(
+    process.env.CRASH_AFTER_COMPLETED ?? "-1",
+  );
+
+  console.log("Admit card worker started", {
+    crashAfter,
+    pid: process.pid,
+  });
 
   while (true) {
     const job = await claimAdmitCardJob();
@@ -22,20 +31,44 @@ async function main() {
 
     console.log("Processing job:", job.id);
 
-    if (process.env.SIMULATE_WORKER_CRASH === "true") {
-      console.log("Simulating worker termination");
-      process.exit(1);
+    if (
+      process.env.SIMULATE_WORKER_CRASH === "true" ||
+      (crashAfter >= 0 && completed >= crashAfter)
+    ) {
+      console.log("SIMULATED_WORKER_CRASH", {
+        completed,
+        interruptedJobId: job.id,
+        interruptedCardId: job.card_id,
+        leaseExpiresAt: job.lease_expires_at,
+      });
+
+      process.exit(91);
     }
 
     try {
-      const result = await processAdmitCardJob(job.id, job.card_id, job.claim_token);
+      const result = await processAdmitCardJob(
+        job.id,
+        job.card_id,
+        job.claim_token,
+      );
 
-      console.log("PASS:", result);
+      completed++;
+
+      console.log("PASS:", {
+        ...result,
+        completed,
+      });
     } catch (error) {
+      const message = error instanceof Error
+        ? error.message
+        : "Unknown error";
+
+      console.error("Job failed:", job.id, message);
+
       await failAdmitCardJob(
         job.id,
         job.claim_token,
-        error instanceof Error ? error.message : "Unknown error",
+        message,
       );
     }
   }
