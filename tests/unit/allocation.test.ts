@@ -135,3 +135,176 @@ describe("Deterministic seat allocation", () => {
     expect(new Set(result.assignments.map((a) => a.seatId)).size).toBe(1000);
   });
 });
+
+describe("Advanced allocation invariants", () => {
+  it("reserves accessible seats for candidates who need them", () => {
+    const result = allocateSeats(
+      [
+        candidate("ordinary", {
+          applicationTime: "2026-12-01T09:00:00Z",
+        }),
+        candidate("accessible", {
+          requiresAccessibleSeat: true,
+        }),
+      ],
+      [
+        seat("accessible-seat", {
+          accessible: true,
+        }),
+        seat("ordinary-seat", {
+          districtId: "MEDCHAL",
+        }),
+      ],
+    );
+
+    expect(result.unallocated).toHaveLength(0);
+
+    expect(
+      result.assignments.find(
+        (a) => a.candidateId === "accessible",
+      )?.seatId,
+    ).toBe("accessible-seat");
+  });
+
+  it("reserves scribe seats for candidates who need them", () => {
+    const result = allocateSeats(
+      [
+        candidate("ordinary"),
+        candidate("scribe", {
+          requiresScribe: true,
+        }),
+      ],
+      [
+        seat("scribe-seat", {
+          scribeSupported: true,
+        }),
+        seat("ordinary-seat", {
+          districtId: "MEDCHAL",
+        }),
+      ],
+    );
+
+    expect(result.unallocated).toHaveLength(0);
+
+    expect(
+      result.assignments.find(
+        (a) => a.candidateId === "scribe",
+      )?.seatId,
+    ).toBe("scribe-seat");
+  });
+
+  it("prioritises candidates requiring both facilities", () => {
+    const result = allocateSeats(
+      [
+        candidate("accessible", {
+          requiresAccessibleSeat: true,
+        }),
+        candidate("both", {
+          requiresAccessibleSeat: true,
+          requiresScribe: true,
+        }),
+      ],
+      [
+        seat("both-seat", {
+          accessible: true,
+          scribeSupported: true,
+        }),
+        seat("accessible-seat", {
+          accessible: true,
+          districtId: "MEDCHAL",
+        }),
+      ],
+    );
+
+    expect(result.unallocated).toHaveLength(0);
+
+    expect(
+      result.assignments.find(
+        (a) => a.candidateId === "both",
+      )?.seatId,
+    ).toBe("both-seat");
+  });
+
+  it("never assigns incompatible specialised seats", () => {
+    const result = allocateSeats(
+      [
+        candidate("both", {
+          requiresAccessibleSeat: true,
+          requiresScribe: true,
+        }),
+      ],
+      [
+        seat("accessible", {
+          accessible: true,
+        }),
+        seat("scribe", {
+          scribeSupported: true,
+        }),
+      ],
+    );
+
+    expect(result.assignments).toHaveLength(0);
+    expect(result.unallocated).toEqual(["both"]);
+  });
+
+  it("never assigns seats outside district preferences", () => {
+    const result = allocateSeats(
+      [candidate("c1")],
+      [seat("s1", { districtId: "OTHER" })],
+    );
+
+    expect(result.assignments).toHaveLength(0);
+    expect(result.unallocated).toEqual(["c1"]);
+  });
+
+  it("rejects invalid application timestamps", () => {
+    expect(() =>
+      allocateSeats(
+        [candidate("c1", {
+          applicationTime: "invalid",
+        })],
+        [seat("s1")],
+      ),
+    ).toThrow();
+  });
+
+  it("rejects duplicate district preferences", () => {
+    expect(() =>
+      allocateSeats(
+        [candidate("c1", {
+          districtPreferences: ["A", "A", "B"],
+        })],
+        [seat("s1")],
+      ),
+    ).toThrow();
+  });
+
+  it("produces stable assignments across repeated executions", () => {
+    const candidates = Array.from(
+      { length: 100 },
+      (_, i) => candidate(`candidate-${i}`, {
+        requiresAccessibleSeat: i % 10 === 0,
+      }),
+    );
+
+    const seats = Array.from(
+      { length: 100 },
+      (_, i) => seat(`seat-${i}`, {
+        accessible: i % 10 === 0,
+      }),
+    );
+
+    const first = allocateSeats(candidates, seats);
+
+    expect(first.unallocated).toHaveLength(0);
+
+    for (let i = 0; i < 5; i++) {
+      expect(
+        allocateSeats(
+          [...candidates].reverse(),
+          [...seats].reverse(),
+        ),
+      ).toEqual(first);
+    }
+  });
+});

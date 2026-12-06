@@ -41,7 +41,8 @@
     "start:all": "node scripts/start-all.mjs",
     "seed:demo": "tsx scripts/seed-demo.ts",
     "auth:demo": "tsx scripts/create-demo-tokens.ts",
-    "scenario:1": "tsx scripts/test-payment-recovery.ts"
+    "scenario:1": "tsx scripts/test-payment-recovery.ts",
+    "scenario:2": "tsx scripts/test-allocation-scenario.ts"
   },
   "engines": {
     "node": ">=24.0.0",

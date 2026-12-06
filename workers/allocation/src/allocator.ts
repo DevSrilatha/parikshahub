@@ -46,7 +46,18 @@ export function allocateSeats(
   seats: readonly Seat[],
 ): AllocationResult {
   const orderedCandidates = [...candidates].sort(
-    (a, b) => Date.parse(a.applicationTime) - Date.parse(b.applicationTime) || compare(a.id, b.id),
+    (a, b) => {
+      const priority = (candidate: Candidate) =>
+        Number(candidate.requiresAccessibleSeat) +
+        Number(candidate.requiresScribe);
+
+      return (
+        priority(b) - priority(a) ||
+        Date.parse(a.applicationTime) -
+          Date.parse(b.applicationTime) ||
+        compare(a.id, b.id)
+      );
+    },
   );
 
   const orderedSeats = [...seats].sort(
@@ -147,3 +158,4 @@ export function allocateSeats(
 
   return { assignments, unallocated };
 }
+
